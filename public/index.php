@@ -4,143 +4,159 @@ session_start();
 $isLoggedIn = isset($_SESSION["user_id"]);
 $userName = $_SESSION["user_name"] ?? "";
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gatekeeper PHP Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gatekeeper | API Management</title>
 
-    <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            color: #1e293b;
-        }
-
-        header {
-            background: #172554;
-            color: white;
-            padding: 20px 8%;
-            font-size: 22px;
-            font-weight: bold;
-        }
-
-        .container {
-            max-width: 850px;
-            margin: 35px auto;
-            padding: 20px;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            margin-bottom: 20px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px #00000012;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0 15px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-        }
-
-        button {
-            padding: 11px 18px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            margin: 5px 3px;
-        }
-
-        .danger { background: #dc2626; }
-
-        .key {
-            background: #f8fafc;
-            padding: 15px;
-            margin: 12px 0;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            overflow-wrap: anywhere;
-        }
-
-        #message { margin: 15px 0; }
-        .hidden { display: none; }
-    </style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:Inter,Arial,sans-serif;
+    background:#0b1120;color:#e2e8f0;
+    min-height:100vh;
+}
+header{
+    height:76px;padding:0 7%;
+    display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid #1e293b;background:#101827;
+}
+.logo{font-size:23px;font-weight:800;color:#fff}
+.logo span{color:#38bdf8}
+.tag{color:#94a3b8;font-size:13px}
+.container{max-width:1100px;margin:45px auto;padding:0 22px}
+.hero{margin-bottom:30px}
+.hero small{color:#38bdf8;letter-spacing:2px;font-weight:700}
+.hero h1{font-size:32px;margin:12px 0}
+.hero p{color:#94a3b8;line-height:1.6}
+.card{
+    background:#111c2e;border:1px solid #24344c;
+    border-radius:14px;padding:25px;margin-bottom:22px;
+}
+.card h2{font-size:19px;margin-bottom:18px;color:#f8fafc}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+input{
+    width:100%;padding:14px;margin:7px 0 15px;
+    background:#0b1424;border:1px solid #334155;
+    border-radius:8px;color:white;outline:none;
+}
+input:focus{border-color:#38bdf8}
+button{
+    padding:12px 18px;background:#0284c7;color:white;
+    border:0;border-radius:8px;font-weight:700;
+    cursor:pointer;transition:.2s;
+}
+button:hover{background:#0369a1}
+.danger{background:#dc2626}
+.danger:hover{background:#b91c1c}
+.key{
+    padding:17px;margin-top:13px;
+    background:#0b1424;border:1px solid #26364d;
+    border-radius:10px;overflow-wrap:anywhere;
+}
+.key p{color:#94a3b8;margin:10px 0}
+.active{color:#4ade80!important}
+.revoked{color:#f87171!important}
+#message{
+    padding:12px 15px;margin-bottom:20px;
+    color:#7dd3fc;background:#10263a;
+    border-radius:8px;min-height:0;
+}
+.hidden{display:none!important}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:15px}
+footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
+@media(max-width:700px){
+    .grid{grid-template-columns:1fr}
+    .welcome{align-items:flex-start;flex-direction:column}
+    .hero h1{font-size:26px}
+    header{padding:0 20px}
+}
+</style>
 </head>
-
 <body>
 
-<header>Gatekeeper. PHP API Management</header>
+<header>
+    <div class="logo">Gatekeeper<span>.</span></div>
+    <div class="tag">API MANAGEMENT PLATFORM</div>
+</header>
 
-<div class="container">
+<main class="container">
+    <section class="hero">
+        <small>DEVELOPER CONTROL CENTER</small>
+        <h1>Manage your APIs. Secure your access.</h1>
+        <p>Generate, monitor and manage your API keys from one simple dashboard.</p>
+    </section>
 
     <p id="message"></p>
 
     <section id="authSection"
         class="<?php echo $isLoggedIn ? 'hidden' : ''; ?>">
+        <div class="grid">
+            <div class="card">
+                <h2>Create your account</h2>
+                <form id="registerForm">
+                    <input name="name" placeholder="Full Name" required>
+                    <input name="email" type="email" placeholder="Email Address" required>
+                    <input name="password" type="password"
+                        placeholder="Password (minimum 6 characters)" required minlength="6">
+                    <button type="submit">Create Account →</button>
+                </form>
+            </div>
 
-        <div class="card">
-            <h2>User Registration</h2>
-
-            <form id="registerForm">
-                <input name="name" placeholder="Full Name" required>
-                <input name="email" type="email" placeholder="Email" required>
-                <input name="password" type="password"
-                       placeholder="Password (minimum 6 characters)" required>
-
-                <button type="submit">Register</button>
-            </form>
+            <div class="card">
+                <h2>Welcome back</h2>
+                <form id="loginForm">
+                    <input name="email" type="email" placeholder="Email Address" required>
+                    <input name="password" type="password" placeholder="Password" required>
+                    <button type="submit">Login to Dashboard →</button>
+                </form>
+            </div>
         </div>
-
-        <div class="card">
-            <h2>User Login</h2>
-
-            <form id="loginForm">
-                <input name="email" type="email" placeholder="Email" required>
-                <input name="password" type="password" placeholder="Password" required>
-
-                <button type="submit">Login</button>
-            </form>
-        </div>
-
     </section>
 
     <section id="dashboard"
         class="<?php echo $isLoggedIn ? '' : 'hidden'; ?>">
 
-        <div class="card">
-            <h2>Welcome, <?php echo htmlspecialchars($userName, ENT_QUOTES, 'UTF-8'); ?>!</h2>
-            <p>Manage your API keys from here.</p>
-            <button onclick="logout()" class="danger">Logout</button>
+        <div class="card welcome">
+            <div>
+                <p class="tag">YOUR WORKSPACE</p>
+                <h2 style="margin:8px 0">
+                    Welcome, <?php echo htmlspecialchars($userName, ENT_QUOTES, 'UTF-8'); ?>!
+                </h2>
+                <p class="tag">Manage your API credentials securely.</p>
+            </div>
+            <button class="danger" onclick="logout()">Logout</button>
         </div>
 
-        <div class="card">
-            <h2>Create API Key</h2>
+        <div class="grid">
+            <div class="card">
+                <h2>＋ Generate API Key</h2>
+                <p class="tag">Create a new credential for your application.</p>
+                <form id="keyForm" style="margin-top:18px">
+                    <input name="api_name" placeholder="e.g. Payment API" required>
+                    <button type="submit">Generate API Key</button>
+                </form>
+            </div>
 
-            <form id="keyForm">
-                <input name="api_name" placeholder="Enter API Name" required>
-                <button type="submit">Generate API Key</button>
-            </form>
+            <div class="card">
+                <h2>API Security</h2>
+                <p class="tag">Your API keys can be managed from this dashboard.</p>
+                <p style="margin-top:18px;color:#4ade80">● Session authenticated</p>
+                <p class="tag" style="margin-top:8px">Revoke keys that you no longer need.</p>
+            </div>
         </div>
 
         <div class="card">
             <h2>My API Keys</h2>
-            <div id="keysList">Loading...</div>
+            <p class="tag">View and manage your generated API credentials.</p>
+            <div id="keysList" style="margin-top:15px">Loading...</div>
         </div>
-
     </section>
+</main>
 
-</div>
+<footer>© 2026 Gatekeeper API Management Platform · Built with PHP & MySQL</footer>
 
 <script>
 const message = document.getElementById("message");
@@ -151,58 +167,43 @@ function showMessage(text) {
 
 async function sendRequest(url, method, data = null) {
     const options = { method };
-
     if (data !== null) {
-        options.headers = { "Content-Type": "application/json" };
+        options.headers = {"Content-Type":"application/json"};
         options.body = JSON.stringify(data);
     }
-
     const response = await fetch(url, options);
     const result = await response.json();
-
-    if (!response.ok) {
-        throw new Error(result.message || "Request failed");
-    }
-
+    if (!response.ok) throw new Error(result.message || "Request failed");
     return result;
 }
 
 document.getElementById("registerForm").addEventListener("submit", async function(e) {
     e.preventDefault();
-
     const data = Object.fromEntries(new FormData(this));
-
     try {
-        const result = await sendRequest("api/register.php", "POST", data);
+        const result = await sendRequest("api/register.php","POST",data);
         showMessage(result.message + ". Please login.");
         this.reset();
-    } catch (error) {
-        showMessage(error.message);
-    }
+    } catch(error) { showMessage(error.message); }
 });
 
 document.getElementById("loginForm").addEventListener("submit", async function(e) {
     e.preventDefault();
-
     const data = Object.fromEntries(new FormData(this));
-
     try {
-        const result = await sendRequest("api/login.php", "POST", data);
+        const result = await sendRequest("api/login.php","POST",data);
         showMessage(result.message);
         location.reload();
-    } catch (error) {
-        showMessage(error.message);
-    }
+    } catch(error) { showMessage(error.message); }
 });
 
 async function loadKeys() {
     try {
-        const keys = await sendRequest("api/keys.php", "GET");
-
+        const keys = await sendRequest("api/keys.php","GET");
         const list = document.getElementById("keysList");
         list.innerHTML = "";
 
-        if (keys.length === 0) {
+        if (!keys.length) {
             list.textContent = "No API keys created yet.";
             return;
         }
@@ -219,66 +220,52 @@ async function loadKeys() {
 
             const status = document.createElement("p");
             status.textContent = "Status: " + key.status;
+            status.className = key.status === "active" ? "active" : "revoked";
 
-            div.append(name, details, status);
+            div.append(name,details,status);
 
             if (key.status === "active") {
                 const button = document.createElement("button");
                 button.className = "danger";
                 button.textContent = "Revoke";
-
                 button.addEventListener("click", () => revokeKey(key.id));
-
                 div.appendChild(button);
             }
-
             list.appendChild(div);
         });
-
-    } catch (error) {
-        showMessage(error.message);
-    }
+    } catch(error) { showMessage(error.message); }
 }
 
 document.getElementById("keyForm").addEventListener("submit", async function(e) {
     e.preventDefault();
-
     const data = Object.fromEntries(new FormData(this));
-
     try {
-        const result = await sendRequest("api/keys.php", "POST", data);
+        const result = await sendRequest("api/keys.php","POST",data);
         showMessage(result.message);
         this.reset();
         loadKeys();
-    } catch (error) {
-        showMessage(error.message);
-    }
+    } catch(error) { showMessage(error.message); }
 });
 
 async function revokeKey(id) {
     try {
-        const result = await sendRequest("api/keys.php?id=" + id, "DELETE");
+        const result = await sendRequest("api/keys.php?id="+id,"DELETE");
         showMessage(result.message);
         loadKeys();
-    } catch (error) {
-        showMessage(error.message);
-    }
+    } catch(error) { showMessage(error.message); }
 }
 
 async function logout() {
     try {
-        const result = await sendRequest("api/logout.php", "POST");
+        const result = await sendRequest("api/logout.php","POST");
         showMessage(result.message);
         location.reload();
-    } catch (error) {
-        showMessage(error.message);
-    }
+    } catch(error) { showMessage(error.message); }
 }
 
 <?php if ($isLoggedIn): ?>
 loadKeys();
 <?php endif; ?>
 </script>
-
 </body>
 </html>
