@@ -118,6 +118,37 @@ button:disabled{opacity:.6;cursor:not-allowed}
     border:1px solid #991b1b;
 }
 
+.generated-key{
+    margin-top:15px;
+    margin-bottom:20px;
+    padding:18px;
+    background:#102f25;
+    border:1px solid #166534;
+    border-radius:10px;
+}
+
+.generated-key strong{
+    color:#4ade80;
+}
+
+.generated-key code{
+    display:block;
+    margin:12px 0;
+    padding:13px;
+    background:#0b1424;
+    color:#4ade80;
+    overflow-wrap:anywhere;
+    border-radius:6px;
+    user-select:all;
+    line-height:1.6;
+}
+
+.generated-key p{
+    color:#94a3b8;
+    font-size:12px;
+    margin-bottom:12px;
+}
+
 .hidden{display:none!important}
 
 .welcome{
@@ -154,6 +185,8 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
     </section>
 
     <p id="message" role="status" aria-live="polite"></p>
+
+    <div id="generatedKeyContainer"></div>
 
     <section id="authSection"
         class="<?php echo $isLoggedIn ? 'hidden' : ''; ?>">
@@ -262,7 +295,10 @@ function showMessage(text, type = "success") {
 
 async function sendRequest(url, method, data = null) {
 
-    const options = { method };
+    const options = {
+        method,
+        credentials: "same-origin"
+    };
 
     if (data !== null) {
         options.headers = {"Content-Type":"application/json"};
@@ -270,8 +306,16 @@ async function sendRequest(url, method, data = null) {
     }
 
     const response = await fetch(url, options);
+    const raw = await response.text();
 
-    const result = await response.json();
+    let result;
+
+    try {
+        result = JSON.parse(raw);
+    } catch (error) {
+        console.error("Invalid server response:", raw);
+        throw new Error("Server returned an invalid response. Check server logs.");
+    }
 
     if (!response.ok) {
         throw new Error(result.message || "Request failed");
@@ -340,6 +384,10 @@ async function loadKeys() {
 
         list.innerHTML = "";
 
+        if (!Array.isArray(keys)) {
+            throw new Error("Invalid API key list received.");
+        }
+
         if (!keys.length) {
 
             list.textContent = "No API keys created yet.";
@@ -350,21 +398,16 @@ async function loadKeys() {
         keys.forEach(key => {
 
             const div = document.createElement("div");
-
             div.className = "key";
 
             const name = document.createElement("strong");
-
             name.textContent = key.api_name;
 
             const details = document.createElement("p");
-
             details.textContent = "Key: " + key.api_key;
 
             const status = document.createElement("p");
-
             status.textContent = "Status: " + key.status;
-
             status.className = key.status === "active" ? "active" : "revoked";
 
             div.append(name, details, status);
@@ -372,9 +415,7 @@ async function loadKeys() {
             if (key.status === "active") {
 
                 const button = document.createElement("button");
-
                 button.className = "danger";
-
                 button.textContent = "Revoke";
 
                 button.addEventListener("click", () => revokeKey(key.id));
@@ -401,9 +442,7 @@ document.getElementById("keyForm").addEventListener("submit", async function(e) 
     e.preventDefault();
 
     const form = this;
-
     const submitButton = form.querySelector("button[type='submit']");
-
     const data = Object.fromEntries(new FormData(form));
 
     submitButton.disabled = true;
@@ -413,7 +452,50 @@ document.getElementById("keyForm").addEventListener("submit", async function(e) 
 
         const result = await sendRequest("api/keys.php", "POST", data);
 
+        if (!result.api_key) {
+            throw new Error("API key was created, but the server did not return its value.");
+        }
+
         showMessage("✓ API key generated successfully!", "success");
+
+        // Display the newly generated key
+
+        const container = document.getElementById("generatedKeyContainer");
+        container.innerHTML = "";
+
+        const keyBox = document.createElement("div");
+        keyBox.className = "generated-key";
+
+        const heading = document.createElement("strong");
+        heading.textContent = "Your New API Key";
+
+        const keyText = document.createElement("code");
+        keyText.textContent = result.api_key;
+
+        const note = document.createElement("p");
+        note.textContent = "Copy and store this key securely. Do not share it publicly.";
+
+        const copyButton = document.createElement("button");
+        copyButton.textContent = "Copy API Key";
+
+        copyButton.addEventListener("click", async function() {
+
+            try {
+
+                await navigator.clipboard.writeText(result.api_key);
+
+                copyButton.textContent = "Copied!";
+
+            } catch(error) {
+
+                showMessage("Copy failed. Please select and copy the key manually.", "error");
+
+            }
+
+        });
+
+        keyBox.append(heading, keyText, note, copyButton);
+        container.appendChild(keyBox);
 
         form.reset();
 
@@ -438,7 +520,10 @@ async function revokeKey(id) {
 
     try {
 
-        const result = await sendRequest("api/keys.php?id=" + encodeURIComponent(id), "DELETE");
+        const result = await sendRequest(
+            "api/keys.php?id=" + encodeURIComponent(id),
+            "DELETE"
+        );
 
         showMessage(result.message, "success");
 
