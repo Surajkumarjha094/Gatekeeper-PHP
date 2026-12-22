@@ -1,4 +1,3 @@
-
 <?php
 
 class ApiKey
@@ -16,21 +15,19 @@ class ApiKey
     {
         $apiKey = bin2hex(random_bytes(32));
 
-        $query = "INSERT INTO " . $this->table .
-                 " (user_id, api_name, api_key)
-                 VALUES (:user_id, :api_name, :api_key)";
+        $query = "INSERT INTO " . $this->table . "
+                  (user_id, api_name, api_key)
+                  VALUES (:user_id, :api_name, :api_key)";
 
         $stmt = $this->conn->prepare($query);
 
-        $stmt->bindParam(":user_id", $userId);
-        $stmt->bindParam(":api_name", $apiName);
-        $stmt->bindParam(":api_key", $apiKey);
+        $success = $stmt->execute([
+            ":user_id" => $userId,
+            ":api_name" => $apiName,
+            ":api_key" => $apiKey
+        ]);
 
-        if ($stmt->execute()) {
-            return $apiKey;
-        }
-
-        return false;
+        return $success ? $apiKey : false;
     }
 
     // Get User API Keys
@@ -38,11 +35,14 @@ class ApiKey
     {
         $query = "SELECT id, api_name, api_key, status, created_at
                   FROM " . $this->table . "
-                  WHERE user_id = :user_id";
+                  WHERE user_id = :user_id
+                  ORDER BY id DESC";
 
         $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(":user_id", $userId);
-        $stmt->execute();
+
+        $stmt->execute([
+            ":user_id" => $userId
+        ]);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -56,10 +56,12 @@ class ApiKey
 
         $stmt = $this->conn->prepare($query);
 
-        $stmt->bindParam(":id", $id);
-        $stmt->bindParam(":user_id", $userId);
+        $stmt->execute([
+            ":id" => $id,
+            ":user_id" => $userId
+        ]);
 
-        return $stmt->execute() && $stmt->rowCount() > 0;
+        return $stmt->rowCount() > 0;
     }
 
     // Validate API Key
@@ -71,8 +73,10 @@ class ApiKey
                   AND status = 'active'";
 
         $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(":api_key", $apiKey);
-        $stmt->execute();
+
+        $stmt->execute([
+            ":api_key" => $apiKey
+        ]);
 
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
