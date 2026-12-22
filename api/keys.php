@@ -1,4 +1,3 @@
-
 <?php
 // Keep this file free from whitespace or BOM before the PHP opening tag.
 
