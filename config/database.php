@@ -25,21 +25,30 @@ class Database
         try {
             $dsn = "mysql:host={$this->host};port={$this->port};dbname={$this->db_name};charset=utf8mb4";
 
+            $options = [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false
+            ];
+
+            // Enable TLS for TiDB Cloud
+            if (getenv("DB_SSL") === "true") {
+                $options[PDO::MYSQL_ATTR_SSL_CA] =
+                    "/etc/ssl/certs/ca-certificates.crt";
+
+                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+            }
+
             $this->conn = new PDO(
                 $dsn,
                 $this->username,
                 $this->password,
-                [
-                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                    PDO::ATTR_EMULATE_PREPARES => false
-                ]
+                $options
             );
 
             return $this->conn;
 
         } catch (PDOException $exception) {
-
             error_log("Database connection failed: " . $exception->getMessage());
 
             throw new RuntimeException(
