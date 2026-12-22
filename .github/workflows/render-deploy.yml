@@ -1,4 +1,3 @@
-
 name: Render Production Deployment
 
 on:
@@ -11,10 +10,12 @@ jobs:
   register-deployment:
     name: Register Render Deployment
     runs-on: ubuntu-latest
+
     environment:
       name: render-production
       url: https://gatekeeper-php.onrender.com
 
     steps:
       - name: Confirm Render deployment target
-        run: echo "Render production URL: https://gatekeeper-php.onrender.com"
+        run: |
+          echo "Render production URL: https://gatekeeper-php.onrender.com"
