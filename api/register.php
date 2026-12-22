@@ -1,3 +1,4 @@
+
 <?php
 
 header("Content-Type: application/json");
@@ -12,6 +13,12 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 }
 
 $data = json_decode(file_get_contents("php://input"), true);
+
+if (!is_array($data)) {
+    http_response_code(400);
+    echo json_encode(["message" => "Invalid JSON input"]);
+    exit;
+}
 
 $name = trim($data["name"] ?? "");
 $email = trim($data["email"] ?? "");
@@ -35,17 +42,35 @@ if (strlen($password) < 6) {
     exit;
 }
 
-$database = new Database();
-$db = $database->connect();
-
-$user = new User($db);
-
 try {
+    $database = new Database();
+    $db = $database->connect();
+
+    $user = new User($db);
+
     if ($user->register($name, $email, $password)) {
         http_response_code(201);
         echo json_encode(["message" => "User registered successfully"]);
+        exit;
     }
+
+    http_response_code(500);
+    echo json_encode(["message" => "Registration failed"]);
+
 } catch (PDOException $e) {
-    http_response_code(409);
-    echo json_encode(["message" => "Email already exists"]);
+    error_log("Registration database error: " . $e->getMessage());
+
+    if ($e->getCode() == 23000) {
+        http_response_code(409);
+        echo json_encode(["message" => "Email already exists"]);
+    } else {
+        http_response_code(500);
+        echo json_encode(["message" => "Database operation failed"]);
+    }
+
+} catch (Throwable $e) {
+    error_log("Registration error: " . $e->getMessage());
+
+    http_response_code(500);
+    echo json_encode(["message" => "Registration service unavailable"]);
 }
